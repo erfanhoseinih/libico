@@ -1,74 +1,21 @@
 if [ $1 == "-run" ]; then
 
-	gcc main.c -o main -I./src/ -L./ -lico 
+	gcc main.c -o main -I./src/ -I./test/ -L./ -lico -I./build-gnu/include -L./build-gnu/lib
 
-	./main
+	./main ./assets/favicon.ico
 
+elif [ $1 == "-build" ]; then
+	rm -rf build-gnu
+
+	mkdir build-gnu
+
+	cmake . -B build-gnu -DCMAKE_INSTALL_PREFIX=$(pwd)/build-gnu \
+		-DCMAKE_C_FLAGS="-g0 -Os -s" -DCMAKE_CXX_FLAGS="-g0 -Os -s" \
+		-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+		-DCMAKE_BUILD_TYPE=Release
+
+	cmake --build build-gnu -j$(nproc)
+
+	cmake --install build-gnu
 fi
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# elif [ $1 == "-build-gdk" ]; then
-
-# 	cd gdk-pixbuf
-
-# 	rm -rf build-gnu
-# 	mkdir build-gnu
-# 	meson setup build-gnu \
-# 		--prefix="$(pwd)/build-gnu/install" \
-# 		--buildtype=release \
-# 		\
-# 		-Dgtk_doc=false \
-# 		-Dintrospection=disabled \
-# 		-Dinstalled_tests=false \
-#         -Dman=false \
-#         -Dglycin=disabled
-
-# 	meson compile -C build-gnu
-# 	meson install -C build-gnu
-
-# 	echo "gdk-pixbuf (meson) build finished"
+ 
